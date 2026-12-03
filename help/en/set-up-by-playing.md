@@ -8,7 +8,7 @@ audience: players
 instruments: all
 features: setup-listen
 app: /play
-verified: 2026-11-25
+verified: 2026-12-03
 order: 20
 ---
 This is the easiest way if you do not know the name of your scale. You play, Oakhum listens.
@@ -31,6 +31,8 @@ This is the easiest way if you do not know the name of your scale. You play, Oak
 6. When you have played them all, tap {{thats-all}}.
 
 Oakhum then tells you which scale it found. If no known scale has exactly your notes, it keeps the notes just as you played them. You can change any note later.
+
+On a handpan laid out differently from the picture, for example with the big note off centre, Oakhum next opens {{move-notes}}: drag each note to where it is on yours. See [Move notes](/help/change-your-notes#move).
 
 ## It heard the wrong note {#wrong-note}
 
