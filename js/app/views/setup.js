@@ -76,7 +76,7 @@ function setupOwnRowHtml(st, n) {
   const fi = setupFamilyInfo(st.family);
   return fi.wind
     ? uiRow({ lead: 'pencil', title: `Set up my ${fi.word} note by note`, meta: 'For one that isn’t in the list, or made by hand: its holes, then each fingering with the tuner.', chevron: true, action: 'setup-own-wind' })
-    : uiRow({ lead: 'pencil', title: `Use the ${n} notes I played`, meta: `Your own ${fi.word}, exactly as heard. You can change any note later.`, chevron: true, action: 'setup-use-heard' });
+    : uiRow({ lead: 'pencil', title: `Use the ${n} notes I played`, meta: `Your own ${fi.word}, exactly as heard. You can change any note later${st.family === 'handpan' ? ', and move each one to where it is on yours' : ''}.`, chevron: true, action: 'setup-use-heard' });
 }
 // When the notes played aren't a tuning Oakhum knows: which common scale
 // they are, or are closest to (setup.js scaleFits), the notes that don't fit
@@ -633,7 +633,7 @@ function viewBeginnerSetup() {
           <div class="setup-result card">
             <p class="setup-result-lead">Your ${word}</p>
             <p class="setup-result-name">${escHtml([...notes].sort((a, b) => a - b).map(m => nn(midiToNoteName(m))).join(' '))}</p>
-            <p class="setup-result-desc">None of the ${guideTotal(st.guide)}-note ${escHtml(word)}s Oakhum knows has exactly these notes, so it’ll use them as you played them. You can change any note later.</p>
+            <p class="setup-result-desc">None of the ${guideTotal(st.guide)}-note ${escHtml(word)}s Oakhum knows has exactly these notes, so it’ll use them as you played them. You can change any note later.${st.family === 'handpan' ? ' Laid out differently? Next you move each note to where it is on yours.' : ''}</p>
             ${setupScaleFitHtml(st, notes)}
             ${st.tuningCents ? `<p class="setup-result-desc">Tuned to A = ${a4ForOffset(st.tuningCents)} Hz, not the usual 440: Oakhum names its notes on that tuning.</p>` : ''}
             ${setupPanHtml({ guide: { ...st.guide, active: -1 }, family: st.family })}
