@@ -799,32 +799,32 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 .row.prog-step.is-missing .row-title { color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--text-3); }
 .prog-summary { font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-3); margin-top: calc(-1 * var(--space-2)); }
 .prog-num, .prog-bars-val, .prog-beat-text, .prog-summary, .prog-now-meta { font-variant-numeric: tabular-nums; }
-.prog-num {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-  border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-2);
-  font: var(--fw-semibold) var(--fs-15)/1 var(--font);
-}
+.prog-num { color: var(--text-3); font-weight: var(--fw-semibold); margin-right: 2px; }
+/* One line a chord: handle, "1 D Minor" over its notes, bars, ⋯. */
 .row.prog-step {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: "handle lead title trail" "handle lead meta bars";
-  row-gap: 0; align-items: center; padding-left: var(--space-1);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: 6px; align-items: center; min-height: 56px; padding: 4px 2px 4px 0;
 }
-.prog-step > .drag-handle { grid-area: handle; }
+.prog-step > .drag-handle { width: 28px; }
 .prog-add-row { display: flex; justify-content: center; }
-.prog-step > .row-lead { grid-area: lead; align-self: start; margin-top: 2px; }
-.prog-step-title { grid-area: title; min-width: 0; }
-.prog-step-meta { grid-area: meta; min-width: 0; display: flex; flex-direction: column; }
-.prog-step > .row-trail { grid-area: trail; justify-self: end; }
-.prog-bars { grid-area: bars; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: end; }
-.prog-bars-val { min-width: 52px; text-align: center; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-1); white-space: nowrap; }
+.prog-step-text { display: flex; flex-direction: column; min-width: 0; }
+.prog-step-text > .row-title, .prog-step-meta .row-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prog-step-meta { min-width: 0; display: flex; flex-direction: column; }
+.prog-step-meta .row-meta { -webkit-line-clamp: unset; display: block; }
+.prog-step > .row-trail { justify-self: end; }
+.prog-step > .row-trail .icon-btn { width: 32px; }
+.prog-bars { display: inline-flex; align-items: center; gap: 2px; justify-self: end; }
+.prog-bars .icon-btn { width: 34px; }
+.prog-bars .icon-btn .ico { width: 18px; height: 18px; }
+.prog-bars-val { min-width: 40px; text-align: center; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-1); white-space: nowrap; }
 .row.prog-step.is-other .row-title { color: var(--text-2); }
-.row.prog-step.is-other .prog-num { color: var(--text-3); background: var(--surface-1); border: 1px dashed var(--border-strong); }
-.row.prog-step.is-current .prog-num { background: var(--selected-bg); color: var(--on-selected); }
+.row.prog-step.is-other .prog-num { font-style: italic; }
+.row.prog-step.is-current .prog-num { color: var(--accent-text); }
 @media (min-width: 600px) {
-  .row.prog-step { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "handle lead title bars trail" "handle lead meta bars trail"; }
-  .prog-step > .row-lead { align-self: center; margin-top: 0; }
-  .prog-step-title { align-self: end; }
-  .prog-step-meta { align-self: start; }
+  .row.prog-step { column-gap: var(--space-3); padding-right: var(--space-2); }
+  .prog-step > .drag-handle { width: 32px; }
+  .prog-bars { gap: var(--space-1); }
+  .prog-bars .icon-btn, .prog-step > .row-trail .icon-btn { width: var(--touch); }
   .sheet-progrow .sheet { width: min(360px, 100%); }
 }
 @media (min-width: 1024px) {

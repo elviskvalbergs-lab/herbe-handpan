@@ -25,13 +25,14 @@ function progStepRow(s, idx, { here, current, last }) {
   return `
     <div class="row prog-step${current ? ' is-current' : ''}${here ? '' : ' is-other'}${s.missing ? ' is-missing' : ''}" role="button" tabindex="0" data-action="prog-step-tap" data-idx="${idx}">
       ${uiDragHandle(`Drag to move chord ${no}`)}
-      <span class="row-lead tile prog-num"><span class="sr-only">Step </span>${no}</span>
-      <span class="row-title prog-step-title">${escHtml(progStepTitle(s))}</span>
-      <span class="prog-step-meta">
-        ${s.missing
-          ? `<span class="row-meta">${sec}<span class="prog-missing">Not on ${escHtml(s.scaleName ?? 'this instrument')}</span></span>`
-          : `<span class="row-meta">${sec}${escHtml(s.notes.map(n => displayNote(n, uf, us)).join(' · '))}</span>
-        ${here ? '' : `<span class="row-meta">${escHtml(s.scaleName ?? '')} · skipped here</span>`}`}
+      <span class="prog-step-text">
+        <span class="row-title"><span class="prog-num"><span class="sr-only">Step </span>${no}</span> <span class="prog-step-title">${escHtml(progStepTitle(s))}</span></span>
+        <span class="prog-step-meta">
+          ${s.missing
+            ? `<span class="row-meta">${sec}<span class="prog-missing">Not on ${escHtml(s.scaleName ?? 'this instrument')}</span></span>`
+            : `<span class="row-meta">${sec}${escHtml(s.notes.map(n => displayNote(n, uf, us)).join(' · '))}</span>
+          ${here ? '' : `<span class="row-meta">${escHtml(s.scaleName ?? '')} · skipped here</span>`}`}
+        </span>
       </span>
       <span class="prog-bars" role="group" aria-label="Bars for step ${no}">
         ${uiIconBtn('minus', `Fewer bars (step ${no})`, { action: 'prog-step-bars', data: { idx, delta: -1 }, cls: 'tonal', disabled: s.bars <= PROG_LIMITS.bars[0] })}
