@@ -150,6 +150,12 @@ await step('building is hidden unless the owner ticked can_build', async () => {
   await p.getByText('Clay bodies').waitFor({ timeout: 8000 });
 });
 
+await step('Settings › For makers and shops opens the maker screen', async () => {
+  // It once stopped at a removed function, so the row did nothing.
+  await p.click('[data-action="open-maker"]');
+  await p.locator('[data-action="maker-start"]').waitFor({ timeout: 8000 });
+});
+
 await browser.close();
 await app.close();
 console.log(`\n${run.passed} passed`);
