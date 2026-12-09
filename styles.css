@@ -762,7 +762,6 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 .cs-preview { gap: var(--space-1); align-items: center; }
 .cs-preview .chip { height: 32px; padding: 0 10px; }
 .cs-sec { flex-basis: 100%; font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--text-3); margin-top: var(--space-1); }
-.pl-order-row .row-trail { gap: 0; }
 @media (min-width: 600px) { .sheet-plrow .sheet { width: min(360px, 100%); } }
 .sheet-plrow .row.is-danger .row-lead { color: var(--danger); }
 
@@ -778,10 +777,10 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 /* One note at a time (ocarina, flute): the fingering of the note being blown, where the pan is. */
 .prog-wind { padding: 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-1); }
 .prog-wind .fingering { display: block; width: 100%; height: auto; max-height: 38dvh; margin: 0 auto; }
-.prog-timing .set-row:not([role="switch"]) { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: var(--space-2); }
-.prog-timing .set-row:not([role="switch"]) .set-control { width: auto; justify-content: flex-end; }
-.prog-timing .stepper-num-row { gap: var(--space-1); }
-.prog-timing .stepper-num-val { min-width: 48px; }
+.prog-timing .set-row:not([role="switch"]), .set-compact .set-row:not([role="switch"]) { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: var(--space-2); }
+.prog-timing .set-row:not([role="switch"]) .set-control, .set-compact .set-row:not([role="switch"]) .set-control { width: auto; justify-content: flex-end; }
+.prog-timing .stepper-num-row, .set-compact .stepper-num-row { gap: var(--space-1); }
+.prog-timing .stepper-num-val, .set-compact .stepper-num-val { min-width: 48px; }
 .prog-now { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; }
 .prog-now-text { flex: 1; min-width: 0; }
 .prog-now-title { font: var(--fw-semibold) var(--fs-20)/var(--lh-20) var(--font); color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -800,30 +799,32 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 .row.prog-step.is-missing .row-title { color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--text-3); }
 .prog-summary { font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-3); margin-top: calc(-1 * var(--space-2)); }
 .prog-num, .prog-bars-val, .prog-beat-text, .prog-summary, .prog-now-meta { font-variant-numeric: tabular-nums; }
-.prog-num {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-  border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-2);
-  font: var(--fw-semibold) var(--fs-15)/1 var(--font);
-}
+.prog-num { color: var(--text-3); font-weight: var(--fw-semibold); margin-right: 2px; }
+/* One line a chord: handle, "1 D Minor" over its notes, bars, ⋯. */
 .row.prog-step {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "lead title trail" "lead meta bars";
-  row-gap: 0; align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: 6px; align-items: center; min-height: 56px; padding: 4px 2px 4px 0;
 }
-.prog-step > .row-lead { grid-area: lead; align-self: start; margin-top: 2px; }
-.prog-step-title { grid-area: title; min-width: 0; }
-.prog-step-meta { grid-area: meta; min-width: 0; display: flex; flex-direction: column; }
-.prog-step > .row-trail { grid-area: trail; justify-self: end; }
-.prog-bars { grid-area: bars; display: inline-flex; align-items: center; gap: var(--space-1); justify-self: end; }
-.prog-bars-val { min-width: 52px; text-align: center; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-1); white-space: nowrap; }
+.prog-step > .drag-handle { width: 28px; }
+.prog-add-row { display: flex; justify-content: center; }
+.prog-step-text { display: flex; flex-direction: column; min-width: 0; }
+.prog-step-text > .row-title, .prog-step-meta .row-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prog-step-meta { min-width: 0; display: flex; flex-direction: column; }
+.prog-step-meta .row-meta { -webkit-line-clamp: unset; display: block; }
+.prog-step > .row-trail { justify-self: end; }
+.prog-step > .row-trail .icon-btn { width: 32px; }
+.prog-bars { display: inline-flex; align-items: center; gap: 2px; justify-self: end; }
+.prog-bars .icon-btn { width: 34px; }
+.prog-bars .icon-btn .ico { width: 18px; height: 18px; }
+.prog-bars-val { min-width: 40px; text-align: center; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-1); white-space: nowrap; }
 .row.prog-step.is-other .row-title { color: var(--text-2); }
-.row.prog-step.is-other .prog-num { color: var(--text-3); background: var(--surface-1); border: 1px dashed var(--border-strong); }
-.row.prog-step.is-current .prog-num { background: var(--selected-bg); color: var(--on-selected); }
+.row.prog-step.is-other .prog-num { font-style: italic; }
+.row.prog-step.is-current .prog-num { color: var(--accent-text); }
 @media (min-width: 600px) {
-  .row.prog-step { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "lead title bars trail" "lead meta bars trail"; }
-  .prog-step > .row-lead { align-self: center; margin-top: 0; }
-  .prog-step-title { align-self: end; }
-  .prog-step-meta { align-self: start; }
+  .row.prog-step { column-gap: var(--space-3); padding-right: var(--space-2); }
+  .prog-step > .drag-handle { width: 32px; }
+  .prog-bars { gap: var(--space-1); }
+  .prog-bars .icon-btn, .prog-step > .row-trail .icon-btn { width: var(--touch); }
   .sheet-progrow .sheet { width: min(360px, 100%); }
 }
 @media (min-width: 1024px) {
@@ -1135,7 +1136,18 @@ body.tuner-on.has-actionbar .main { padding-bottom: calc(var(--actionbar-h) + va
 .b-overline { margin: var(--space-2) 0 calc(-1 * var(--space-2)); }
 .b-inset { background: var(--surface-0); }
 .b-card .rec-field, .b-card .input-unit { max-width: 360px; flex: none; }
-.b-preview { max-width: 220px; align-self: center; width: 100%; }
+/* Design on a phone: the picture and its notes stay at the top while the
+   options below change them (desktop has .b-aside instead). */
+.b-preview {
+  position: sticky; top: calc(var(--appbar-h) + var(--safe-top)); z-index: 2;
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) 0; padding: var(--space-2) var(--space-4);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.b-preview-pic { flex: 0 0 auto; width: min(44%, 200px); }
+.b-preview-pic .fingering { display: block; width: 100%; height: auto; max-height: 24dvh; }
+@media (min-width: 1024px) { .b-preview { display: none; } }
+.b-preview-sum { flex: 1; min-width: 0; font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .b-details > summary {
   display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; list-style: none;
   font-weight: var(--fw-semibold); color: var(--text-2);
@@ -2073,3 +2085,16 @@ body.rec-guide-on .main { padding-bottom: calc(var(--tabbar-h) + var(--tuner-h) 
 .maker-share { display: block; height: 6px; width: max(var(--w), 2px); max-width: 100%; margin-top: 4px; background: var(--accent); border-radius: 3px; }
 .maker-note { margin-top: var(--space-3); }
 .maker-code-stat { color: var(--text-1); font-weight: var(--fw-medium); }
+
+/* Drag to reorder (uiDragHandle in js/app/ui.js): the grip at a row's left;
+   the row lifts while dragged and the others make room. */
+.drag-handle {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 44px; align-self: stretch;
+  color: var(--text-3); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.drag-handle .ico { width: 20px; height: 20px; }
+@media (hover: hover) { .drag-handle:hover { color: var(--text-1); } }
+.is-reordering { overflow: visible; }
+.is-reordering > [data-idx] { transition: transform var(--dur-1); }
+.is-reordering > .is-dragging { transition: none; position: relative; z-index: 3; cursor: grabbing;
+  background: var(--surface-1); box-shadow: var(--e-2); }

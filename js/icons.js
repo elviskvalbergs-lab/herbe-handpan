@@ -65,6 +65,7 @@ const ICON_PATHS = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   // Custom family glyphs, same 24px stroke style.
   // A steel tongue drum from above: the shell and its U-shaped tongues.
+  'grip-vertical': '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
   eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
   'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   'family-tongue-drum': '<circle cx="12" cy="12" r="10"/><path d="M10 4.6v2.6a2 2 0 0 0 4 0V4.6"/><path d="M10 19.4v-2.6a2 2 0 0 1 4 0v2.6"/><path d="M4.6 10h2.6a2 2 0 0 1 0 4H4.6"/><path d="M19.4 10h-2.6a2 2 0 0 0 0 4h2.6"/>',

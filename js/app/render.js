@@ -186,6 +186,7 @@ function sheetHtml() {
   if (state.songsCountries && ['hp-playlists', 'hp-songs', 'instrument'].includes(state.view)) return songsCountriesSheet();
   if (state.chordSheet && ['hp-playlists', 'hp-songs', 'instrument', 'progression'].includes(state.view)) return chordSheetSheet();
   if (state.progRowMenu != null && state.view === 'progression') return progRowMenuSheet();
+  if (state.progAdd && state.view === 'progression') return progAddSheet();
   if (state.chordsUi.filtersOpen && state.view === 'chords') return hpFiltersSheet();
   if (state.chordsUi.moreOpen && state.view === 'chords' && state.selectedChord && state.chordsUi.mode !== 'identify') return hpMoreSheet();
   if (state.pendingSlot && state.view === 'editor') return renderNotePicker();

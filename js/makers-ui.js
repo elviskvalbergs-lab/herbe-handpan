@@ -76,7 +76,6 @@ function makerRefresh() {
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 function openMaker(view = 'maker', { push = true, id = null } = {}) {
-  stopAutoplay();
   const mk = mkState();
   Object.assign(state, { view, menu: false });
   if (view === 'maker-profile') { mk.form = makerFormFrom(mk.info?.maker); mk.errors = {}; mk.formError = ''; }

@@ -276,7 +276,7 @@ function loadFromHash() {
     const id = decodeURIComponent(hash.slice(4));
     // A playlist moved into the one kind of list opens as that list.
     const moved = state.progressions.find(p => p.fromPlaylist === id || p.id === `pr-from-${id}`);
-    if (moved) { state.activeProgressionId = moved.id; state.view = 'progression'; state.progMode = 'steps'; }
+    if (moved) { state.activeProgressionId = moved.id; state.view = 'progression'; }
     return;
   }
   if (hash.startsWith('#song/')) {
@@ -286,7 +286,7 @@ function loadFromHash() {
   }
   if (hash.startsWith('#prog/')) {
     const id = decodeURIComponent(hash.slice(6));
-    if (state.progressions.some(p => p.id === id)) { state.activeProgressionId = id; state.view = 'progression'; state.progMode = 'steps'; }
+    if (state.progressions.some(p => p.id === id)) { state.activeProgressionId = id; state.view = 'progression'; }
     return;
   }
   if (hash.startsWith('#p/')) { openSharedLink(decodeURIComponent(hash.slice(3))); return; }

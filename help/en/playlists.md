@@ -8,7 +8,7 @@ audience: players
 instruments: all
 features: playlists, add-to-playlist
 app: /handpan/d-kurd/playlists
-verified: 2026-11-26
+verified: 2026-12-09
 order: 20
 ---
 Most songs are a few chords going round and round. A playlist keeps such a row of chords: in order, and the same chord can come back as often as you like.
@@ -21,7 +21,7 @@ There are four ways.
 
 1. The quickest: on the {{chords}} tab, tap a chord, then its three dots, then {{ready-progressions}}, then Save on one you like.
 2. Tap the bookmark on the chosen chord ({{add-to-playlist}}), then {{new-playlist}}. Later, the bookmark adds more chords to the end of it.
-3. On the {{playlists}} tab, tap {{new-playlist}}.
+3. On the {{playlists}} tab, tap {{new-playlist}} and give it a name. It opens with {{add-chords}} up: tap the chords in the order you play them, and each goes on the end.
 4. Paste the chords of a song. See [Paste a chord sheet](/help/chord-sheets).
 
 The first time, Oakhum asks for your email, because playlists are kept in your free account. See [Saving and accounts](/help/accounts-and-saving). The one exception is a pasted chord sheet: you can play it straight away, and it is gone when you close the page unless you save it.
@@ -51,7 +51,7 @@ On a handpan, tongue drum or kalimba you choose how much Oakhum shows you, above
 
 ## Change the chords {#edit}
 
-The button at the end of each row lets you duplicate, move or remove that chord. Tap {{order}} to rearrange several. The three dots at the top rename or delete the playlist.
+Tap {{add-chords}} under the list to add more chords; each goes on the end. To move a chord, drag it by the handle at the left of its row. The button at the end of each row lets you duplicate, move or remove that chord. The three dots at the top rename or delete the playlist.
 
 ## Use a playlist on another instrument {#other}
 
@@ -59,7 +59,7 @@ A playlist plays on any of your instruments that has the chords. Playlists with 
 
 ## The list is empty {#empty}
 
-You have no playlists yet. Tap the bookmark on any chord on the {{chords}} tab, or tap {{chord-sheet}}.
+You have no playlists yet. Tap {{new-playlist}}, the bookmark on any chord on the {{chords}} tab, or {{chord-sheet}}.
 
 ## What is a bar? {#words}
 

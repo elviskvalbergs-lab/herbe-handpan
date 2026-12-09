@@ -112,7 +112,7 @@ function clayEditSheet() {
           control: `<input class="input" id="clay-name-input" value="${escHtml(c.name)}" placeholder="Stoneware, Earthenware…">` })}
         ${uiField({ label: 'Shrinkage, leather-hard to fired', id: 'clay-pct-input', error: c.error === 'pct' ? 'Between 0 and 30%' : '',
           help: 'From the clay\'s data sheet, or 11% if you don\'t know it',
-          control: `<span class="input-unit"><input class="input" id="clay-pct-input" type="number" inputmode="decimal" step="0.1" min="0" max="30" value="${escHtml(c.pct)}"><span class="input-unit-label">%</span></span>` })}
+          control: unitInput({ value: c.pct, unit: '%', label: 'Shrinkage, leather-hard to fired, %', attrs: 'id="clay-pct-input"' }) })}
       </div>`,
     footer: `
       <button type="button" class="btn btn-ghost" data-action="clay-cancel">Cancel</button>
@@ -156,7 +156,7 @@ registerActions({
     if (!c) return;
     c.name = (document.getElementById('clay-name-input')?.value ?? c.name).trim();
     c.pct = document.getElementById('clay-pct-input')?.value ?? c.pct;
-    const pct = parseFloat(c.pct);
+    const pct = decimalValue(c.pct);
     c.error = !c.name ? 'name' : !(pct >= 0 && pct <= 30) ? 'pct' : null;
     if (c.error) { render(); return; }
     const list = getClayBodies();

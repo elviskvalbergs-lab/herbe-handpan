@@ -65,15 +65,14 @@ function plNameSheet() {
 // The playlist entry for a chord picked in the playlist picker. Handpan
 // entries are unchanged; ocarina and flute entries also record the
 // instrument they were saved from, so they play back as fingerings.
-function playlistEntryFor(chord, favId) {
+function playlistEntryFor(chord, favId, forInst = null) {
   const common = {
     id: favId, chordId: chord.id, rootName: chord.rootName,
     typeName: chord.type.name, category: chord.type.category,
     notes: chord.notes, noteCount: chord.noteCount,
   };
   // In a playlist, an ocarina entry's card adds to playlists for its own instrument.
-  const inst = state.view === 'instrument' ? currentInstrument()
-    : null;
+  const inst = forInst ?? (state.view === 'instrument' ? currentInstrument() : null);
   if (inst) {
     return { ...common, layoutId: ocLayoutId(inst), layoutData: null, scaleName: inst.name, family: inst.family, instrumentId: entryInstId(inst) };
   }
@@ -155,7 +154,12 @@ registerActions({
       if (n.mode === 'prog-rename') renameProgression(id, name);
       state.progressions = getProgressions();
       state.plName = null;
-      if (n.mode === 'prog-new') showToast('Playlist created', { action: { label: 'Open', run: () => openProgression(id) } });
+      if (n.mode === 'prog-new') {
+        // A new playlist opens with Add chords up, so its chords go in at once.
+        openProgression(id);
+        if (progAddContext(progContext(progFind(id)))) { state.progAdd = { all: false }; render(); }
+        return;
+      }
       render();
       return;
     }

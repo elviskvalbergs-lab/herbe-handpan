@@ -150,6 +150,35 @@ await step('building is hidden unless the owner ticked can_build', async () => {
   await p.getByText('Clay bodies').waitFor({ timeout: 8000 });
 });
 
+await step('Settings › For makers and shops opens the maker screen', async () => {
+  // It once stopped at a removed function, so the row did nothing.
+  await p.click('[data-action="open-maker"]');
+  await p.locator('[data-action="maker-start"]').waitFor({ timeout: 8000 });
+});
+
+await step('a new playlist opens with Add chords; a dragged chord moves', async () => {
+  await p.goto(`${BASE}/handpan/d-kurd/playlists`);
+  await p.click('[data-action="prog-new-open"]');
+  await p.fill('#pl-name-input', 'Drag test');
+  await p.click('[data-action="pl-name-save"]');
+  const add = p.locator('[data-action="prog-add-chord"]');
+  for (const i of [0, 1, 2]) await add.nth(i).click();
+  await p.click('.sheet-foot [data-action="prog-add-close"]');
+  const titles = () => p.locator('.prog-step .prog-step-title').allInnerTexts();
+  const before = await titles();
+  assert.equal(before.length, 3);
+  const handle = p.locator('.prog-step .drag-handle').nth(2);
+  await handle.scrollIntoViewIfNeeded();
+  const b = await handle.boundingBox();
+  const top = await p.locator('.prog-step').nth(0).boundingBox();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await p.mouse.down();
+  for (let k = 1; k <= 8; k++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + (top.y + 4 - b.y - b.height / 2) * k / 8);
+  await p.mouse.up();
+  await p.waitForFunction(first => document.querySelector('.prog-step .prog-step-title')?.textContent.trim() === first, before[2]);
+  assert.deepEqual(await titles(), [before[2], before[0], before[1]]);
+});
+
 await browser.close();
 await app.close();
 console.log(`\n${run.passed} passed`);

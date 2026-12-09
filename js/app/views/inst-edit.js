@@ -481,11 +481,13 @@ function setReading(inst, path, value) {
 
 // Fill big gaps: at most this many holes a chamber (8 fingers + 2 thumbs).
 const DESIGN_MAX_HOLES = 10;
+// Octave: how far the whole scale can move, up or down.
+const DESIGN_MAX_OCTAVES = 2;
 
 function applyDesign(inst) {
   const plan = planOcarina(inst.design);
   inst.scaleId = plan.scale.id;
-  inst.transpose = inst.design.transpose ?? 0;
+  inst.transpose = (inst.design.transpose ?? 0) + 12 * (inst.design.octave ?? 0);
   inst.includeGu = inst.design.includeGu ?? true;
   // Sub-holes add notes below the scale, from its key (the full scale's
   // pitch classes, transposed).
