@@ -179,6 +179,20 @@ function uiSetRow({ label, help = '', control, wide = false }) {
     </div>`;
 }
 
+// A number with its unit (mm, %). A text field with the decimal keypad, not
+// type="number": phones set to a comma locale (lv, de) type "6,8", which a
+// number field throws away. Read it back with decimalValue().
+function unitInput({ value, unit, label, attrs = '' }) {
+  return `<span class="input-unit"><input class="input" type="text" inputmode="decimal" autocomplete="off"
+    value="${escHtml(String(value ?? ''))}" aria-label="${escHtml(label)}" ${attrs}><span class="input-unit-label" aria-hidden="true">${unit}</span></span>`;
+}
+
+// "6,8", "6.8" or " 6.8 % " → 6.8; anything else → NaN.
+function decimalValue(text) {
+  const t = String(text ?? '').trim().replace(/\s*%$/, '').replace(',', '.');
+  return /^-?\d*\.?\d+$|^-?\d+\.$/.test(t) ? parseFloat(t) : NaN;
+}
+
 // Number stepper [−] value [+]; the buttons carry data-delta -1 / 1.
 function uiStepper({ value, label, action, data, min = false, max = false, help = '' }) {
   return `

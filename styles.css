@@ -778,10 +778,10 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 /* One note at a time (ocarina, flute): the fingering of the note being blown, where the pan is. */
 .prog-wind { padding: 6px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-1); }
 .prog-wind .fingering { display: block; width: 100%; height: auto; max-height: 38dvh; margin: 0 auto; }
-.prog-timing .set-row:not([role="switch"]) { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: var(--space-2); }
-.prog-timing .set-row:not([role="switch"]) .set-control { width: auto; justify-content: flex-end; }
-.prog-timing .stepper-num-row { gap: var(--space-1); }
-.prog-timing .stepper-num-val { min-width: 48px; }
+.prog-timing .set-row:not([role="switch"]), .set-compact .set-row:not([role="switch"]) { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: var(--space-2); }
+.prog-timing .set-row:not([role="switch"]) .set-control, .set-compact .set-row:not([role="switch"]) .set-control { width: auto; justify-content: flex-end; }
+.prog-timing .stepper-num-row, .set-compact .stepper-num-row { gap: var(--space-1); }
+.prog-timing .stepper-num-val, .set-compact .stepper-num-val { min-width: 48px; }
 .prog-now { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; }
 .prog-now-text { flex: 1; min-width: 0; }
 .prog-now-title { font: var(--fw-semibold) var(--fs-20)/var(--lh-20) var(--font); color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1135,7 +1135,18 @@ body.tuner-on.has-actionbar .main { padding-bottom: calc(var(--actionbar-h) + va
 .b-overline { margin: var(--space-2) 0 calc(-1 * var(--space-2)); }
 .b-inset { background: var(--surface-0); }
 .b-card .rec-field, .b-card .input-unit { max-width: 360px; flex: none; }
-.b-preview { max-width: 220px; align-self: center; width: 100%; }
+/* Design on a phone: the picture and its notes stay at the top while the
+   options below change them (desktop has .b-aside instead). */
+.b-preview {
+  position: sticky; top: calc(var(--appbar-h) + var(--safe-top)); z-index: 2;
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) 0; padding: var(--space-2) var(--space-4);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.b-preview-pic { flex: 0 0 auto; width: min(44%, 200px); }
+.b-preview-pic .fingering { display: block; width: 100%; height: auto; max-height: 24dvh; }
+@media (min-width: 1024px) { .b-preview { display: none; } }
+.b-preview-sum { flex: 1; min-width: 0; font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .b-details > summary {
   display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; list-style: none;
   font-weight: var(--fw-semibold); color: var(--text-2);

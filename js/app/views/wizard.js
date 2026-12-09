@@ -70,14 +70,17 @@ function wizardOcarinaPlan() { return planOcarina(state.wizard.oc); }
 // the full scale needs) and single notes switched off.
 function planOcarina(oc) {
   const scale = findTuning(oc.scaleId);
-  const all = scaleToMidis(scale, { transpose: oc.transpose, includeGu: oc.includeGu });
+  // The builder's Octave moves the whole scale by twelve semitones on top
+  // of Transpose (F3 Low Pygmy as an F4 ocarina).
+  const transpose = (oc.transpose ?? 0) + 12 * (oc.octave ?? 0);
+  const all = scaleToMidis(scale, { transpose, includeGu: oc.includeGu });
   const needed = chambersNeeded(all);
   const chambers = Math.min(oc.chambers ?? needed, needed);
   let windows = [];
   let notes = all;
   if (chambers < needed) {
     windows = noteWindows(all, chambers);
-    const ding = noteToMidi(scale.top.ding) + oc.transpose;
+    const ding = noteToMidi(scale.top.ding) + transpose;
     const chosen = windows.find(win => win.start === oc.windowStart)
       ?? windows.find(win => win.start === ding)
       ?? windows[0];

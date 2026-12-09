@@ -150,11 +150,6 @@ function recStatus(stage, adv, text = adv.text) {
 }
 
 // A number field with its unit at the right.
-function unitInput({ value, unit, label, attrs, step = '0.5', min = '1', max = '' }) {
-  return `<span class="input-unit"><input class="input" type="number" inputmode="decimal" step="${step}" min="${min}"${max ? ` max="${max}"` : ''}
-    value="${value}" aria-label="${escHtml(label)}" ${attrs}><span class="input-unit-label" aria-hidden="true">${unit}</span></span>`;
-}
-
 // The desktop preview panel: the chamber's diagram with hole sizes, as a
 // drilling map, and the step's summary.
 function bPreviewHtml(inst, stage, nn) {
@@ -227,62 +222,71 @@ function viewBuilder(inst) {
     const plan = planOcarina(d);
     const hasGu = plan.scale.bottom.notes.length > 0;
     const transpose = d.transpose ?? 0;
+    const octave = d.octave ?? 0;
+    const signed = n => (n > 0 ? '+' + n : String(n));
+    // Notes added inside big steps (not the scale's own, not sub-holes).
+    const subNotes = inst.chambers[0].notes.slice(0, d.subHoles ?? 0);
+    const fill = inst.chambers.flatMap(ch => ch.notes).filter(m => !plan.notes.includes(m) && !subNotes.includes(m));
+    // Sub-holes: notes added below the scale, a semitone or a tone each,
+    // played by a finger sliding over its own hole and the small one beside
+    // it. The scale stays on the finger holes.
+    const subs = d.subHoles ?? 0;
+    const ch0 = inst.chambers[0];
+    const added = ch0.notes.slice(0, subs);
+    const steps = ch0.notes.slice(0, subs + 1).map((m, i, a) => (i ? m - a[i - 1] : null)).slice(1);
+    const stepName = n => (n === 1 ? 'a semitone' : 'a tone');
+    // Phones: the picture and what it holds stay at the top while the
+    // options below change them. Desktop has the side panel instead.
     body = `
+      <div class="b-preview">
+        <div class="b-preview-pic" aria-hidden="true">${renderFingering(inst, ch0.notes[0], { size: 'medium', useFlats: uf, useSolfege: us })}</div>
+        <p class="b-preview-sum">${inst.chambers.map((ch, i) => `${inst.chambers.length > 1 ? `Chamber ${i + 1}: ` : ''}${ch.notes.map(nn).join(' ')} · ${ch.holes.length} hole${ch.holes.length !== 1 ? 's' : ''}`).join('<br>')}</p>
+      </div>
       <div class="card b-card">
         ${uiField({ label: 'Handpan scale', id: 'b-scale', control: uiPicker({
           id: 'b-scale', value: plan.scale.id, label: 'Handpan scale', options: scalePickerOptions(), action: 'b-design', data: { key: 'scaleId' },
         }) })}
-        <div class="list b-inset">
-          ${uiSetRow({ label: 'Transpose', control: uiStepper({
-            value: transpose > 0 ? '+' + transpose : String(transpose), label: 'Transpose', action: 'b-design-transpose',
-            min: transpose <= -6, max: transpose >= 6, help: 'semitones',
+        <div class="list b-inset set-compact">
+          ${uiSetRow({ label: 'Transpose', help: 'semitones', control: uiStepper({
+            value: signed(transpose), label: 'Transpose', action: 'b-design-transpose',
+            min: transpose <= -6, max: transpose >= 6,
+          }) })}
+          ${uiSetRow({ label: 'Octave', help: `lowest note ${nn(plan.all[0])}`, control: uiStepper({
+            value: signed(octave), label: 'Octave', action: 'b-design-octave',
+            min: octave <= -DESIGN_MAX_OCTAVES, max: octave >= DESIGN_MAX_OCTAVES,
           }) })}
           ${hasGu ? uiSwitchRow({ label: 'Gu notes', help: 'Include the bottom-shell notes', on: d.includeGu ?? true, action: 'b-design-gu' }) : ''}
         </div>
+        ${plan.needed > 1 ? `
         <div class="field">
           <div class="field-label">Chambers</div>
-          <p class="b-text">The full scale needs ${plan.needed} chamber${plan.needed !== 1 ? 's' : ''}.</p>
+          <p class="b-meta">The full scale needs ${plan.needed}.</p>
           ${uiSeg(Array.from({ length: plan.needed }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), String(plan.chambers), { action: 'b-design-chambers', key: 'n', label: 'Chambers' })}
-        </div>
-        ${(() => {
-          // Notes added inside big steps (not the scale's own, not sub-holes).
-          const subNotes = inst.chambers[0].notes.slice(0, d.subHoles ?? 0);
-          const fill = inst.chambers.flatMap(ch => ch.notes).filter(m => !plan.notes.includes(m) && !subNotes.includes(m));
-          return `<div class="list b-inset">${uiSwitchRow({
-            label: 'Fill big gaps', help: 'Notes of the key inside steps bigger than a tone',
-            on: !!d.fillGaps, action: 'b-design-fill',
-          })}</div>
-          <p class="b-meta">Smaller steps make smaller, easier holes. Every note of the scale stays; up to ${DESIGN_MAX_HOLES} holes a chamber (8 fingers and 2 thumbs).${d.fillGaps ? (fill.length ? ` Adds ${fill.map(nn).join(', ')}.` : ' No step here is bigger than a tone.') : ''}</p>`;
-        })()}
-        ${(() => {
-          // Sub-holes: notes added below the scale, a semitone or a tone
-          // each, played by a finger sliding over its own hole and the
-          // small one beside it. The scale stays on the finger holes.
-          const subs = d.subHoles ?? 0;
-          const ch0 = inst.chambers[0];
-          const added = ch0.notes.slice(0, subs);
-          const steps = ch0.notes.slice(0, subs + 1).map((m, i, a) => (i ? m - a[i - 1] : null)).slice(1);
-          const stepName = n => (n === 1 ? 'a semitone' : 'a tone');
-          return `
-        <div class="field">
-          <div class="field-label">Sub-holes</div>
-          <p class="b-text">Small holes beside a finger's hole that add notes below the scale, as on 12-hole ocarinas: the finger slides forward to cover both. The scale itself stays on the finger holes.</p>
-          ${uiSeg([{ value: '0', label: 'None' }, { value: '1', label: '1' }, { value: '2', label: '2' }], String(subs), { action: 'b-design-subs', key: 'n', label: 'Sub-holes' })}
-          ${subs ? `<p class="b-meta">Adds ${added.map(nn).join(' and ')} below ${nn(ch0.notes[subs])}: ${steps.reverse().map(stepName).join(', then ')} down, in the scale's key where it can.</p>` : ''}
-          ${subs === 2 ? `<div class="b-subs-layout">${uiSeg([{ value: 'taiwanese', label: 'Beside R2 and L2' }, { value: 'japanese', label: 'Beside R1 and R2' }], d.subLayout ?? 'taiwanese', { action: 'b-design-sublayout', key: 'v', label: 'Sub-hole layout' })}</div>` : ''}
-          ${subs === 1 ? '<p class="b-meta">Beside the left middle finger (L2), which shares the work between the hands.</p>' : ''}
-        </div>`;
-        })()}
+        </div>` : ''}
         <div class="field">
           <div class="field-label">${plan.windows.length ? 'Which notes?' : 'Notes'}</div>
-          <p class="b-text">${plan.windows.length ? `${plan.chambers === 1 ? 'One chamber holds' : `${plan.chambers} chambers hold`} ${plan.windows.find(w => w.chosen).notes.length}. ` : ''}Tap a note to leave it out.</p>
+          <p class="b-meta">${plan.windows.length ? `${plan.chambers === 1 ? 'One chamber holds' : `${plan.chambers} chambers hold`} ${plan.windows.find(w => w.chosen).notes.length}. ` : ''}Tap a note to leave it out.</p>
           ${noteStripHtml(plan, nn, {
             win: start => `data-action="b-design" data-key="windowStart" data-value="${start}"`,
             toggle: m => `data-action="b-design" data-key="toggleNote" data-value="${m}"`,
           })}
         </div>
-        <p class="b-meta">${inst.chambers.map((ch, i) => `Chamber ${i + 1}: ${ch.notes.map(nn).join(' ')} · ${ch.holes.length} hole${ch.holes.length !== 1 ? 's' : ''}`).join('<br>')}</p>
-        <div class="b-preview" aria-hidden="true">${renderFingering(inst, inst.chambers[0].notes[0], { size: 'medium', useFlats: uf, useSolfege: us })}</div>
+        <div class="list b-inset">${uiSwitchRow({
+          label: 'Fill big gaps', help: 'Add in-between notes where the scale jumps more than a tone',
+          on: !!d.fillGaps, action: 'b-design-fill',
+        })}</div>
+        <p class="b-meta">${d.fillGaps
+          ? (fill.length ? `Adds ${fill.map(nn).join(', ')}.` : 'No step in this scale is bigger than a tone, so nothing is added.')
+          : 'A jump like D3 → A3 needs one very large hole. A note of the key in between (D3 E3 F3 G3 A3) splits it into smaller holes that are easier to cut and to cover.'}
+          Every note of the scale stays; up to ${DESIGN_MAX_HOLES} holes a chamber (8 fingers and 2 thumbs).</p>
+        <div class="field">
+          <div class="field-label">Sub-holes</div>
+          ${uiSeg([{ value: '0', label: 'None' }, { value: '1', label: '1' }, { value: '2', label: '2' }], String(subs), { action: 'b-design-subs', key: 'n', label: 'Sub-holes' })}
+          ${subs === 2 ? `<div class="b-subs-layout">${uiSeg([{ value: 'taiwanese', label: 'Beside R2 and L2' }, { value: 'japanese', label: 'Beside R1 and R2' }], d.subLayout ?? 'taiwanese', { action: 'b-design-sublayout', key: 'v', label: 'Sub-hole layout' })}</div>` : ''}
+          <p class="b-meta">${subs
+            ? `Adds ${added.map(nn).join(' and ')} below ${nn(ch0.notes[subs])}: ${steps.reverse().map(stepName).join(', then ')} down, in the scale's key where it can.${subs === 1 ? ' Beside the left middle finger (L2), which shares the work between the hands.' : ''}`
+            : 'Small holes beside a finger hole add notes below the scale, as on 12-hole ocarinas: the finger slides forward to cover both.'}</p>
+        </div>
       </div>
       ${earlierBuilds(inst).length ? `
         <details class="b-details" ${b.fromId ? 'open' : ''}>
@@ -308,7 +312,7 @@ function viewBuilder(inst) {
           </select>` })}
         <details class="b-details">
           <summary>${icon('chevron-right')} Advanced</summary>
-          ${uiField({ label: 'Shrinkage for this build', control: unitInput({ value: b.shrinkPct, unit: '%', label: 'Shrinkage for this build, %', attrs: 'data-action="b-shrink"', step: '0.1', min: '0', max: '30' }) })}
+          ${uiField({ label: 'Shrinkage for this build', control: unitInput({ value: b.shrinkPct, unit: '%', label: 'Shrinkage for this build, %', attrs: 'data-action="b-shrink"' }) })}
         </details>
       </div>
       ${inst.chambers.map((ch, i) => {
@@ -694,12 +698,15 @@ registerActions({
     render();
     return;
   },
-  'b-design-transpose, b-design-gu, b-design-chambers': (el, e, action) => {
+  'b-design-transpose, b-design-octave, b-design-gu, b-design-chambers': (el, e, action) => {
     const inst = currentInstrument();
     if (!inst) return;
     const d = inst.design = inst.design ?? { scaleId: inst.scaleId, transpose: inst.transpose, includeGu: inst.includeGu };
     if (action === 'b-design-transpose') {
       Object.assign(d, { transpose: Math.max(-6, Math.min(6, (d.transpose ?? 0) + parseInt(el.dataset.delta, 10))), windowStart: null, excluded: [] });
+    }
+    if (action === 'b-design-octave') {
+      Object.assign(d, { octave: Math.max(-DESIGN_MAX_OCTAVES, Math.min(DESIGN_MAX_OCTAVES, (d.octave ?? 0) + parseInt(el.dataset.delta, 10))), windowStart: null, excluded: [] });
     }
     if (action === 'b-design-gu') Object.assign(d, { includeGu: !(d.includeGu ?? true), chambers: null, windowStart: null, excluded: [] });
     if (action === 'b-design-chambers') Object.assign(d, { chambers: parseInt(el.dataset.n, 10), windowStart: null, excluded: [] });
@@ -939,7 +946,7 @@ registerActions({
       || (action === 'b-design' && (el.tagName === 'SELECT' || el.tagName === 'INPUT')))) return;
     let inst = currentInstrument();
     if (!inst) return;
-    const num = parseFloat(el.value);
+    const num = decimalValue(el.value);
     if (action === 'b-input') {
       // Record fields take a note ("D4", "Re4 +12") or a frequency; other
       // builder inputs (the test hole in mm) stay plain numbers.
@@ -957,7 +964,7 @@ registerActions({
       if (el.value === '__new__') {
         const name = (prompt('Name of the clay body') || '').trim();
         if (!name) { render(); return; }
-        const pct = parseFloat(prompt('Its shrinkage in %, if known', '11')) || 11;
+        const pct = decimalValue(prompt('Its shrinkage in %, if known', '11')) || 11;
         const clay = { id: 'clay-' + Date.now().toString(36), name, shrinkPct: pct, builds: 0 };
         saveClayBodies([...getClayBodies(), clay]);
         inst.build.clayBody = clay.id;
