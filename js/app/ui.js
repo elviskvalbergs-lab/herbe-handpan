@@ -208,3 +208,81 @@ function uiStepper({ value, label, action, data, min = false, max = false, help 
 
 // ⋯ button of an instrument's app bar.
 function menuAppBtn() { return uiIconBtn('ellipsis', 'More', { action: 'menu-open', attrs: 'aria-haspopup="dialog"' }); }
+
+// ── Drag to reorder ───────────────────────────────────────────────────────
+// A list with data-reorder="action" whose rows (its direct children) carry
+// data-idx and a handle: uiDragHandle(). Dragging the handle moves the row
+// and makes room for it; the drop runs the action with the list as el and
+// el.dataset.from / el.dataset.to set. Keyboards and screen readers move a
+// row with its own ⋯ (Move up / Move down) instead.
+function uiDragHandle(label) {
+  return `<span class="drag-handle" data-action="drag-handle" title="${escHtml(label)}" aria-hidden="true">${icon('grip-vertical')}</span>`;
+}
+let _uiDrag = null;
+function uiDragShift(d) {
+  d.rows.forEach((r, i) => {
+    if (i === d.from) return;
+    const by = i > d.from && i <= d.to ? -d.h : i < d.from && i >= d.to ? d.h : 0;
+    r.style.transform = by ? `translateY(${by}px)` : '';
+  });
+}
+// Positions are on the page (not the window), so the page can scroll under
+// the finger: near the top or bottom edge it scrolls by itself.
+function uiDragMove(d) {
+  const dy = d.y + scrollY - d.y0;
+  d.row.style.transform = `translateY(${dy}px)`;
+  const mid = d.mids[d.from] + dy;
+  let to = d.from;
+  while (to < d.rows.length - 1 && d.mids[to + 1] < mid) to++;
+  while (to > 0 && d.mids[to - 1] > mid) to--;
+  if (to !== d.to) { d.to = to; uiDragShift(d); }
+}
+function uiDragScroll() {
+  const d = _uiDrag;
+  if (!d) return;
+  const edge = 72;
+  const v = d.y < edge ? -(edge - d.y) / 4 : d.y > innerHeight - edge ? (d.y - innerHeight + edge) / 4 : 0;
+  if (v) { scrollBy(0, v); uiDragMove(d); }
+  d.raf = requestAnimationFrame(uiDragScroll);
+}
+document.addEventListener('pointerdown', e => {
+  const handle = e.target.closest?.('.drag-handle');
+  const list = handle?.closest('[data-reorder]');
+  const row = handle?.closest('[data-idx]');
+  if (!list || !row || row.parentElement !== list || (e.button ?? 0) !== 0) return;
+  e.preventDefault();
+  handle.setPointerCapture?.(e.pointerId);
+  const rows = [...list.children].filter(r => r.dataset.idx != null);
+  _uiDrag = {
+    list, row, rows, pointer: e.pointerId, y: e.clientY, y0: e.clientY + scrollY,
+    from: rows.indexOf(row), to: rows.indexOf(row), h: row.getBoundingClientRect().height,
+    mids: rows.map(r => { const b = r.getBoundingClientRect(); return b.top + scrollY + b.height / 2; }),
+  };
+  list.classList.add('is-reordering');
+  row.classList.add('is-dragging');
+  _uiDrag.raf = requestAnimationFrame(uiDragScroll);
+});
+document.addEventListener('pointermove', e => {
+  const d = _uiDrag;
+  if (!d || e.pointerId !== d.pointer) return;
+  d.y = e.clientY;
+  uiDragMove(d);
+});
+function uiDragEnd(e) {
+  const d = _uiDrag;
+  if (!d || e.pointerId !== d.pointer) return;
+  _uiDrag = null;
+  cancelAnimationFrame(d.raf);
+  d.rows.forEach(r => { r.style.transform = ''; });
+  d.list.classList.remove('is-reordering');
+  d.row.classList.remove('is-dragging');
+  if (e.type === 'pointercancel' || d.to === d.from) return;
+  Object.assign(d.list.dataset, { from: String(d.from), to: String(d.to) });
+  runAction(d.list.dataset.reorder, d.list, e);
+}
+document.addEventListener('pointerup', uiDragEnd);
+document.addEventListener('pointercancel', uiDragEnd);
+// The click after a drag lands on the handle: it does nothing (not the row's tap).
+registerActions({
+  'drag-handle': (el, e, action) => {},
+});

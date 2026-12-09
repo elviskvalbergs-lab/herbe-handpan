@@ -1,13 +1,14 @@
 // The progression screen.
 // Part of the app split out of js/app.js (docs/app-structure-plan.md). Names from
 // the other js/app/ files are shared through the bundle's one scope (build.py).
-import { displayNote, noteToMidi } from '../../data.js';
+import { displayNote, notePC, noteToMidi } from '../../data.js';
 import { icon } from '../../icons.js';
-import { findAllChords } from '../../chords.js';
+import { findAllChords, mainChordsInKey } from '../../chords.js';
 import { PLAY_LEVELS, WIND_PLAY_LEVELS, strikeNumbers, windPlayLevel } from '../../chordsheet.js';
 import { initAudio, playSequence } from '../../audio.js';
 import { renderPan } from '../../pan.js';
-import { playableMidis } from '../../ocarina-ui.js';
+import { ocarinaToLayout, playableMidis } from '../../ocarina-ui.js';
+import { midiToNoteName } from '../../instruments.js';
 import { PROG_LIMITS, addProgression, addStepToProgression, deleteProgression, duplicateProgressionStep, getProgressions, moveProgressionStep, newProgressionStep, nextProgressionStep, progressionLevel, progressionTotals, removeProgressionStep, setProgressionLevel, setProgressionStepBars, setProgressionTiming } from '../../storage.js';
 
 // ── The screen ──
@@ -23,6 +24,7 @@ function progStepRow(s, idx, { here, current, last }) {
   const sec = s.section ? `${escHtml(s.section)} · ` : '';
   return `
     <div class="row prog-step${current ? ' is-current' : ''}${here ? '' : ' is-other'}${s.missing ? ' is-missing' : ''}" role="button" tabindex="0" data-action="prog-step-tap" data-idx="${idx}">
+      ${uiDragHandle(`Drag to move chord ${no}`)}
       <span class="row-lead tile prog-num"><span class="sr-only">Step </span>${no}</span>
       <span class="row-title prog-step-title">${escHtml(progStepTitle(s))}</span>
       <span class="prog-step-meta">
@@ -55,7 +57,6 @@ function viewProgression() {
   const curIdx = progCurrentIdx(prog);
   const cur = curIdx >= 0 ? prog.steps[curIdx] : null;
   const playing = !!(state.progPlay?.playing && state.progPlay.id === prog.id);
-  const order = state.progMode === 'order';
   const last = prog.steps.length - 1;
   const tot = progressionTotals(prog, ctx && nHere ? isHere : undefined);
 
@@ -164,27 +165,20 @@ function viewProgression() {
     </div>
     <p class="prog-summary">${tot.steps} chord${tot.steps !== 1 ? 's' : ''}${ctx && nHere ? ` on ${escHtml(ctx.name)}` : ''} · ${csFmtBars(tot.bars)} · ${progFmtLength(tot.ms)} at ${prog.bpm} BPM</p>`;
 
+  // Add chords: here, from the instrument the playlist is open on.
+  const canAdd = progAddContext(ctx) != null;
+  const addBtn = cls => `<button type="button" class="btn ${cls}" data-action="prog-add-open">${icon('plus')} Add chords</button>`;
+  const pasteBtn = cls => `<button type="button" class="btn ${cls}" data-action="cs-open" data-prog-id="${escHtml(prog.id)}">${icon('clipboard-paste')} Paste a chord sheet</button>`;
   let steps;
   if (prog.steps.length === 0) {
     steps = uiEmpty({
       icon: 'list-ordered', title: 'No chords yet',
-      body: 'Tap the bookmark on any chord and pick this playlist. The same chord can go in more than once. Or paste a chord sheet.',
-      action: `<div class="empty-actions">
-        <button type="button" class="btn btn-secondary" data-action="cs-open" data-prog-id="${escHtml(prog.id)}">${icon('clipboard-paste')} Paste a chord sheet</button>
-        ${ctx && !ctx.load && !ctx.open ? '<button type="button" class="btn btn-ghost" data-action="pl-go-chords">Go to Chords</button>' : ''}
-      </div>`,
+      body: canAdd ? 'Add chords one by one, in the order you play them, or paste the chords of a song.' : 'Tap the bookmark on any chord and pick this playlist. The same chord can go in more than once. Or paste a chord sheet.',
+      action: `<div class="empty-actions">${canAdd ? addBtn('btn-primary') : ''}${pasteBtn('btn-secondary')}</div>`,
     });
-  } else if (order) {
-    steps = `<div class="list">${prog.steps.map((s, idx) => uiRow({
-      lead: `<span class="tile prog-num"><span class="sr-only">Step </span>${idx + 1}</span>`, title: progStepTitle(s), cls: 'pl-order-row',
-      meta: escHtml(s.missing ? `Not on ${s.scaleName ?? 'this instrument'}` : isHere(s) ? s.notes.map(n => displayNote(n, uf, us)).join(' · ') : `${s.scaleName ?? ''} · skipped here`),
-      trail: `
-        ${uiIconBtn('chevron-up', `Move step ${idx + 1} up`, { action: 'prog-step-up', data: { idx }, disabled: idx === 0 })}
-        ${uiIconBtn('chevron-down', `Move step ${idx + 1} down`, { action: 'prog-step-down', data: { idx }, disabled: idx === last })}
-        ${uiIconBtn('x', `Remove step ${idx + 1}`, { action: 'prog-step-remove', data: { idx } })}`,
-    })).join('')}</div>`;
   } else {
-    steps = `<div class="list prog-steps">${prog.steps.map((s, idx) => progStepRow(s, idx, { here: isHere(s), current: idx === curIdx, last })).join('')}</div>`;
+    steps = `<div class="list prog-steps" data-reorder="prog-step-move">${prog.steps.map((s, idx) => progStepRow(s, idx, { here: isHere(s), current: idx === curIdx, last })).join('')}</div>
+      ${canAdd ? `<div class="prog-add-row">${addBtn('btn-secondary')}</div>` : ''}`;
   }
 
   return `
@@ -194,7 +188,6 @@ function viewProgression() {
       <div class="prog-side">${player}</div>
       <div class="prog-main">
         ${timing}
-        ${prog.steps.length > 1 ? uiSeg([{ value: 'steps', label: 'Chords' }, { value: 'order', label: 'Order' }], state.progMode, { action: 'prog-mode', label: 'Show' }) : ''}
         ${steps}
       </div>
     </div>`;
@@ -213,6 +206,68 @@ function progRowMenuSheet() {
     uiRow({ lead: 'trash-2', title: 'Remove step', action: 'prog-step-remove', data: { idx }, cls: 'is-danger' }),
   ].join('');
   return uiSheet({ key: 'prog-row', variant: 'progrow', title: `Chord ${idx + 1} · ${progStepTitle(s)}`, close: 'prog-row-close', body: `<div class="list">${rows}</div>` });
+}
+
+// ── Add chords, on the playlist's own screen ──
+// Where the chords come from: the instrument the playlist is open on (a
+// handpan, tongue drum or kalimba on screen, or an ocarina, flute or
+// recorder). null when none is (the bookmark on Chords still works).
+function progAddContext(ctx) {
+  if (!ctx) return null;
+  if (ctx.kind === 'oc') return ctx.inst?.id === SHARED_ID && !ctx.inst.link ? null : { kind: 'oc', inst: ctx.inst };
+  return !ctx.load && state.layout ? { kind: 'hp' } : null;
+}
+
+// Its chords, as the Chords tab lists them: by root, bigger chords first,
+// the main chords of the key first with the rest behind "Show all".
+function progAddChoices(add) {
+  const layout = add.kind === 'oc' ? ocarinaToLayout(add.inst, null) : state.layout;
+  const chords = add.kind === 'oc' ? (layout.top.ding ? findAllChords(layout) : []) : (state.chords.length ? state.chords : findAllChords(layout));
+  const sorted = [...chords].sort((a, b) => notePC(a.rootNote) - notePC(b.rootNote) || b.noteCount - a.noteCount);
+  const main = !state.progAdd?.all && !!layout.top.ding && sorted.some(c => c.type.id === 'maj' || c.type.id === 'min');
+  const list = main ? mainChordsInKey(sorted, notePC(layout.top.ding), layoutPitchClasses(layout)) : sorted;
+  const layoutId = add.kind === 'hp' ? (state.layout.isCustom ? (state.layout.savedId || state.layout.id) : state.layout.id) : null;
+  return {
+    main, all: sorted.length,
+    items: list.map(chord => {
+      if (add.kind === 'hp') return { chord, entry: () => playlistEntryFor(chord, favIdForChord(layoutId, chord, chords)) };
+      const names = chord.notes.map(noteToMidi).sort((a, b) => a - b).map(midiToNoteName);
+      const asPlayed = { ...chord, notes: names, noteCount: names.length };
+      return { chord, entry: () => playlistEntryFor(asPlayed, ocFavId(add.inst, chord.id, names, chord.notes), add.inst) };
+    }),
+  };
+}
+
+// The sheet: tap a chord and it goes on the end; the sheet stays open for
+// the next one, so a song's chords go in one after another.
+function progAddSheet() {
+  const prog = progFind();
+  const add = prog && progAddContext(progContext(prog));
+  if (!add) return '';
+  const uf = state.useFlats, us = state.useSolfege;
+  const { items, main, all } = progAddChoices(add);
+  const count = id => prog.steps.filter(st => st.chordId === id).length;
+  const rows = items.map(({ chord }, i) => {
+    const n = count(chord.id);
+    return uiRow({
+      lead: `<span class="row-check">${icon('plus')}</span>`,
+      title: `${displayNote(chord.rootName, uf, us)} ${escHtml(chord.type.name)}`, titleHtml: true,
+      meta: escHtml(chord.notes.map(x => displayNote(x, uf, us)).join(' · ')),
+      trail: n ? `<span class="chord-count" title="In this playlist">×${n}</span>` : '',
+      action: 'prog-add-chord', data: { i },
+    });
+  }).join('');
+  const scope = main
+    ? `<button type="button" class="link-btn" data-action="prog-add-all">Show all ${all}</button>`
+    : '';
+  const last = prog.steps.length ? prog.steps.slice(-4).map(progStepTitle).join(' · ') : '';
+  return uiSheet({
+    help: uiHelp('playlists', 'edit'), key: 'prog-add', title: `Add to ${prog.name}`, close: 'prog-add-close',
+    body: `<p class="picker-hint">Tap chords in the order you play them; each goes on the end. ${last ? `Now: ${escHtml(last)}${prog.steps.length > 4 ? ` (${prog.steps.length} chords)` : ''}` : ''}</p>
+      ${items.length ? `<div class="list">${rows}</div>` : '<p class="picker-hint">No chords on this instrument.</p>'}
+      ${scope ? `<p class="picker-hint">${main ? 'The main chords of the key. ' : ''}${scope}</p>` : ''}`,
+    footer: '<button type="button" class="btn btn-primary" data-action="prog-add-close">Done</button>',
+  });
 }
 
 // Progressions on the Playlists tab (and Home): a row opens one; on a
@@ -243,7 +298,7 @@ function progressionRowsHtml(inst, { home = false } = {}) {
 
 function openProgression(id, { push = true } = {}) {
   progStop();
-  Object.assign(state, { view: 'progression', activeProgressionId: id, progMode: 'steps', progRowMenu: null, menu: false });
+  Object.assign(state, { view: 'progression', activeProgressionId: id, progRowMenu: null, progAdd: null, menu: false });
   if (state.progPlay?.id !== id) state.progPlay = null;
   if (push) navPush(`#prog/${encodeURIComponent(id)}`);
   render();
@@ -337,7 +392,6 @@ registerActions({
     render();
     return;
   },
-  'prog-mode': (el, e, action) => { state.progMode = el.dataset.value === 'order' ? 'order' : 'steps'; render(); return; },
   'prog-row-menu': (el, e, action) => { e.stopPropagation(); state.progRowMenu = parseInt(el.dataset.idx, 10); render(); return; },
   'prog-row-close': (el, e, action) => { state.progRowMenu = null; render(); return; },
   'prog-step-up, prog-step-down, prog-step-remove, prog-step-dup, prog-step-bars': (el, e, action) => {
@@ -396,19 +450,27 @@ registerActions({
     progStrike(s);
     return;
   },
-  // "Go to Chords" on a playlist's screen: the instrument's Chords.
-  'pl-go-chords': (el, e, action) => {
-    if (state.layout) {
-      state.chords = findAllChords(state.layout);
-      state.selectedChord = null;
-      clearChordFilters();
-      state.view = 'chords';
-      navPush(stateToHash());
-    } else if (state.currentInstrumentId) {
-      state.view = 'instrument';
-      state.oc.tab = 'chords';
-      navPush(instUrl(state.currentInstrumentId, 'chords'));
-    }
+  'prog-add-open': (el, e, action) => { state.progAdd = { all: false }; render(); return; },
+  'prog-add-close': (el, e, action) => { state.progAdd = null; render(); return; },
+  'prog-add-all': (el, e, action) => { state.progAdd = { ...state.progAdd, all: true }; render(); return; },
+  'prog-add-chord': (el, e, action) => {
+    const prog = progFind();
+    const add = prog && progAddContext(progContext(prog));
+    const item = add && progAddChoices(add).items[parseInt(el.dataset.i, 10)];
+    if (!item) return;
+    const no = addStepToProgression(prog.id, item.entry());
+    if (!no) return;
+    state.progressions = getProgressions();
+    showToast(`Added ${progStepTitle({ rootName: item.chord.rootName, typeName: item.chord.type.name })} (chord ${no})`);
+    render();
+    return;
+  },
+  // A row dragged by its handle (uiDragHandle): from one place to another.
+  'prog-step-move': (el, e, action) => {
+    const prog = progFind();
+    if (!prog) return;
+    moveProgressionStep(prog.id, parseInt(el.dataset.from, 10), parseInt(el.dataset.to, 10));
+    state.progressions = getProgressions();
     render();
     return;
   },
@@ -417,7 +479,7 @@ registerActions({
     if (!prog) return;
     if (state.view !== 'progression') {
       // From the Playlists tab: the player lives on the progression's screen.
-      Object.assign(state, { view: 'progression', activeProgressionId: prog.id, progMode: 'steps', progRowMenu: null });
+      Object.assign(state, { view: 'progression', activeProgressionId: prog.id, progRowMenu: null });
       navPush(`#prog/${encodeURIComponent(prog.id)}`);
     }
     // From the chord it stopped on (the button says Play from here), else the first.

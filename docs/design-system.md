@@ -336,6 +336,7 @@ The workhorse: instruments, scales, chords, playlists, playlist entries, setting
   - Trailing: up to 3 × 44px icon buttons, a badge, a count (13/600 tabular `--text-3`, the existing `.chord-count`), or a 20px `chevron-right` `--text-3` when the row navigates.
 - States: hover bg `--surface-2`. Pressed: bg `--surface-3`. **Current/selected** (the selected chord, the current note): bg `--surface-2`, a 3px `--accent` bar on the left (`box-shadow: inset 3px 0 0 var(--accent)`), title `--text-1`. Disabled: 0.5 opacity, no pointer events.
 - Trailing buttons stop propagation (as `fav-btn` does today).
+- **Drag to reorder** (`uiDragHandle()` in `js/app/ui.js`): a list whose order the user sets gets `data-reorder="<action>"`, and each row (a direct child with `data-idx`) starts with a 32px `.drag-handle` (the `grip-vertical` icon, `--text-3`, `touch-action: none`). Dragging the handle lifts the row (`--surface-1`, `--e-2`), the others slide to make room, the page scrolls by itself near the top and bottom edges, and the drop runs the action with `el.dataset.from` / `el.dataset.to`. There is no separate "Order" mode. Keyboard and screen-reader users move a row with its ⋯ (Move up / Move down). Used by a playlist's chords.
 
 ### 5.6 Bottom sheet `.sheet` (also the desktop modal) and popover
 
@@ -683,6 +684,8 @@ Tab bar
 ### 6.9 Playlists tab and a playlist's screen
 
 **Current (26 Nov 2026).** A playlist is one kind of list (stored as a progression). The Playlists tab lists them with ▶ Play on every instrument (`progressionRowsHtml`, action `prog-play`); a row's › opens the playlist's screen (`viewProgression`, `#prog/<id>`), where Play runs it in time on the instrument on screen and a wind instrument also has "Practice chord by chord". The old playlist detail (`viewPlaylist`, `#pl/<id>`, Chords | Order, ocarina entry cards) and the handpan's playlist filter on Chords are removed; an old `#pl/<id>` link opens the playlist it was turned into.
+
+**Adding and ordering (9 Dec 2026).** A playlist's chords are added on its own screen: **Add chords** (under the list, or in the empty state) opens a sheet of the instrument's chords, the main chords of the key first and "Show all" for the rest, as on Chords (`progAddSheet`). A tap puts the chord on the end and the sheet stays open, with the last chords and a ×n count on chords already in it, so a song goes in chord after chord. **New playlist** opens the new playlist with this sheet up. Each row has a drag handle (§5.5, Drag to reorder); the Chords | Order switch is gone. The bookmark on Chords still adds to any playlist. The sheet shows when the playlist is open on an instrument (a handpan, drum or kalimba on screen, or an ocarina, flute or recorder); otherwise the empty state offers the chord sheet only.
 
 ### 6.10 Ocarina: Notes tab (phone-10, desktop-10)
 

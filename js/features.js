@@ -93,7 +93,7 @@ export const UI_LABELS = {
   'level-arpeggio':  'Arpeggio',
   'level-groove':    'Groove',
   'tempo':           'Tempo',
-  'order':           'Order',
+  'add-chords':      'Add chords',
   'practice':        'Practice chord by chord',
   'send-code':       'Send code',
   'not-now':         'Not now',

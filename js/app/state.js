@@ -77,7 +77,7 @@ const state = {
   plName: null,            // { mode: 'new' | 'rename' | 'prog-new' | 'prog-rename', id, value, error } while naming a playlist or progression
   progressions: getProgressions(), // chord progressions (storage.js): ordered steps, repeats allowed
   activeProgressionId: null, // progression detail (#prog/<id>)
-  progMode: 'steps',       // progression detail: 'steps' | 'order' (reorder rows)
+  progAdd: null,           // the playlist's Add chords sheet: { all } while open
   progRowMenu: null,       // index of the step whose ⋯ menu is open
   progPlay: null,          // { id, idx, beat } while a progression plays on the handpan
   pickerNewProgression: false, // the ♡ sheet's "New progression" field is open

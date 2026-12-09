@@ -762,7 +762,6 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 .cs-preview { gap: var(--space-1); align-items: center; }
 .cs-preview .chip { height: 32px; padding: 0 10px; }
 .cs-sec { flex-basis: 100%; font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--text-3); margin-top: var(--space-1); }
-.pl-order-row .row-trail { gap: 0; }
 @media (min-width: 600px) { .sheet-plrow .sheet { width: min(360px, 100%); } }
 .sheet-plrow .row.is-danger .row-lead { color: var(--danger); }
 
@@ -806,10 +805,12 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
   font: var(--fw-semibold) var(--fs-15)/1 var(--font);
 }
 .row.prog-step {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "lead title trail" "lead meta bars";
-  row-gap: 0; align-items: center;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "handle lead title trail" "handle lead meta bars";
+  row-gap: 0; align-items: center; padding-left: var(--space-1);
 }
+.prog-step > .drag-handle { grid-area: handle; }
+.prog-add-row { display: flex; justify-content: center; }
 .prog-step > .row-lead { grid-area: lead; align-self: start; margin-top: 2px; }
 .prog-step-title { grid-area: title; min-width: 0; }
 .prog-step-meta { grid-area: meta; min-width: 0; display: flex; flex-direction: column; }
@@ -820,7 +821,7 @@ body:has(.sheet-foot) { --toast-base: var(--actionbar-h); }
 .row.prog-step.is-other .prog-num { color: var(--text-3); background: var(--surface-1); border: 1px dashed var(--border-strong); }
 .row.prog-step.is-current .prog-num { background: var(--selected-bg); color: var(--on-selected); }
 @media (min-width: 600px) {
-  .row.prog-step { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "lead title bars trail" "lead meta bars trail"; }
+  .row.prog-step { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "handle lead title bars trail" "handle lead meta bars trail"; }
   .prog-step > .row-lead { align-self: center; margin-top: 0; }
   .prog-step-title { align-self: end; }
   .prog-step-meta { align-self: start; }
@@ -2084,3 +2085,16 @@ body.rec-guide-on .main { padding-bottom: calc(var(--tabbar-h) + var(--tuner-h) 
 .maker-share { display: block; height: 6px; width: max(var(--w), 2px); max-width: 100%; margin-top: 4px; background: var(--accent); border-radius: 3px; }
 .maker-note { margin-top: var(--space-3); }
 .maker-code-stat { color: var(--text-1); font-weight: var(--fw-medium); }
+
+/* Drag to reorder (uiDragHandle in js/app/ui.js): the grip at a row's left;
+   the row lifts while dragged and the others make room. */
+.drag-handle {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 44px; align-self: stretch;
+  color: var(--text-3); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.drag-handle .ico { width: 20px; height: 20px; }
+@media (hover: hover) { .drag-handle:hover { color: var(--text-1); } }
+.is-reordering { overflow: visible; }
+.is-reordering > [data-idx] { transition: transform var(--dur-1); }
+.is-reordering > .is-dragging { transition: none; position: relative; z-index: 3; cursor: grabbing;
+  background: var(--surface-1); box-shadow: var(--e-2); }
